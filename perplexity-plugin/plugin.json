@@ -1,0 +1,4 @@
+{
+  "name": "offline-deliverables",
+  "description": "Turns a request in plain words (\"ProRes 422 HQ 23.976 for editorial and H.264 for the client\", \"this webm to mp4\") into finished video deliverables: ProRes, DNxHR, H.264, H.265 with the right frame rate, size, color tags, audio, loudness, burn-ins and timecode. Every file is read back and checked against the spec, with a pass/fail delivery report and MD5 checksums. Runs locally on a Dell GB10 with ffmpeg, no cloud."
+}
