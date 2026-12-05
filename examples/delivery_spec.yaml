@@ -1,0 +1,10 @@
+# A delivery spec you keep per show and reuse every day:
+#   deliverables deliver ~/footage/day03 --spec examples/delivery_spec.yaml
+# Each item is a preset plus overrides, or plain words under "ask".
+deliverables:
+  - preset: editorial_prores_hq
+    fps: "24000/1001"
+    tc_start: "01:00:00:00"
+  - preset: client_review_h264
+    watermark: "CONFIDENTIAL"
+  - ask: "vertical for Instagram, -14 LUFS"

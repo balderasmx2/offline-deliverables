@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offline Deliverables</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#262a33;--text:#e7e9ee;--dim:#8b91a0;--acc:#4f8cff;--ok:#2fbf71;--bad:#ef5a5a;--warn:#e0a33a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif}
+header{display:flex;align-items:baseline;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0} header span{color:var(--dim);font-size:13px}
+.badge-local{margin-left:auto;font-size:12px;color:var(--ok);border:1px solid var(--ok);border-radius:20px;padding:2px 10px}
+main{display:grid;grid-template-columns:400px 1fr;gap:18px;padding:18px 24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:0 0 10px}
+input[type=text],textarea{width:100%;background:#0c0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:92px;resize:vertical}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#2a2f3a} button:disabled{opacity:.45;cursor:default}
+.browser{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:8px;font-size:13px}
+.browser div{padding:4px 8px;cursor:pointer} .browser div:hover{background:#1f2430}
+.browser .dir{color:var(--dim)} .browser .vid{color:var(--text)}
+.presets label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ex{color:var(--dim);font-size:12px;margin-top:6px} .ex a{color:var(--acc);cursor:pointer}
+.warn{color:var(--warn)} .bad{color:var(--bad)} .ok{color:var(--ok)}
+ul{margin:6px 0;padding-left:18px} li{margin:3px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card .top{display:flex;gap:14px} .card img{width:240px;border-radius:6px;border:1px solid var(--line)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;margin-left:6px}
+.pill.PASS{background:#163c27;color:var(--ok)} .pill.FAIL{background:#451c1c;color:var(--bad)} .pill.PLANNED{background:#1d2a45;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--dim);font-weight:600}
+.verdict{font-size:16px;font-weight:700;padding:12px 14px;border-radius:8px;margin-bottom:12px}
+.verdict.pass{background:#163c27;color:var(--ok)} .verdict.fail{background:#451c1c;color:var(--bad)}
+.bar{height:8px;background:#0c0e12;border-radius:6px;overflow:hidden;margin-top:8px} .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+pre{white-space:pre-wrap;word-break:break-all;font:11.5px/1.4 ui-monospace,Menlo,monospace;background:#0c0e12;padding:8px;border-radius:6px;color:#b9c0cf}
+.dim{color:var(--dim);font-size:12.5px} a{color:var(--acc)}
+.links a{margin-right:14px}
+</style>
+</head>
+<body>
+<header><h1>Offline Deliverables</h1><span>say what you need to deliver · encoded and verified on this machine</span><span class="badge-local">● local · no network</span></header>
+<main>
+<section>
+  <div class="panel">
+    <h2>1 · Source clip</h2>
+    <input type="text" id="source" placeholder="/home/you/footage/clip.webm">
+    <div class="browser" id="browser"></div>
+    <div id="probe" class="dim" style="margin-top:8px"></div>
+  </div>
+  <div class="panel">
+    <h2>2 · What do you need?</h2>
+    <textarea id="ask" placeholder="ProRes 422 HQ 23.976 Rec.709 for editorial and H.264 for the client with watermark 'CONFIDENTIAL'"></textarea>
+    <div class="ex">Try: <a data-x="ProRes 422 HQ 23.976 Rec.709 for editorial and H.264 for the client with watermark 'CONFIDENTIAL'">editorial + client</a> ·
+      <a data-x="YouTube and a vertical for Instagram">web + social</a> ·
+      <a data-x="DNxHR HQX for Avid, PCM 24-bit, -24 LKFS">Avid broadcast</a> ·
+      <a data-x="proxies with burn-in timecode starting 01:00:00:00">proxies</a></div>
+    <h2 style="margin-top:14px">or tick presets</h2>
+    <div class="presets" id="presets"></div>
+    <label class="dim" style="display:flex;gap:6px;margin-top:8px"><input type="checkbox" id="hw"> GPU encode (NVENC) for H.264/H.265</label>
+    <div class="row"><button class="sec" id="planBtn">Plan</button><button id="goBtn">Deliver</button></div>
+  </div>
+</section>
+<section id="right">
+  <div class="panel dim" id="hint">Pick a clip, describe the deliverables, press <b>Plan</b> to see what will be made and any problems with the source, then <b>Deliver</b>. Every file is read back and checked against the spec.</div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fileUrl = p => "/file?p=" + encodeURIComponent(p);
+
+async function ls(path) {
+  const r = await fetch("/api/ls?path=" + encodeURIComponent(path || "")); const d = await r.json();
+  if (d.error) return;
+  const b = $("#browser"); b.innerHTML = "";
+  const up = document.createElement("div"); up.className = "dir"; up.textContent = "⬆ " + d.path; up.onclick = () => ls(d.parent); b.appendChild(up);
+  d.dirs.forEach(n => { const e = document.createElement("div"); e.className = "dir"; e.textContent = "📁 " + n; e.onclick = () => ls(d.path + "/" + n); b.appendChild(e); });
+  d.videos.forEach(n => { const e = document.createElement("div"); e.className = "vid"; e.textContent = "🎞 " + n; e.onclick = () => pick(d.path + "/" + n); b.appendChild(e); });
+}
+async function pick(p) {
+  $("#source").value = p; $("#probe").textContent = "Reading source…";
+  const r = await (await fetch("/api/probe?source=" + encodeURIComponent(p))).json();
+  const s = (r.sources || [])[0] || {};
+  $("#probe").innerHTML = s.error ? `<span class="bad">${esc(s.error)}</span>` :
+    `${esc(s.summary)}<ul>${(s.warnings || []).map(w => `<li class="warn">${esc(w)}</li>`).join("")}</ul>`;
+}
+async function presets() {
+  const p = await (await fetch("/api/presets")).json();
+  $("#presets").innerHTML = Object.entries(p).map(([k, v]) => `<label><input type="checkbox" value="${k}"> <span>${esc(v)}</span></label>`).join("");
+}
+function body() {
+  return { source: $("#source").value.trim(), ask: $("#ask").value.trim(), hw: $("#hw").checked,
+           presets: [...document.querySelectorAll("#presets input:checked")].map(i => i.value) };
+}
+function checksTable(checks) {
+  return `<table><tr><th></th><th>Check</th><th>Spec</th><th>File</th></tr>${(checks || []).map(c =>
+    `<tr><td class="${c.ok ? "ok" : (c.level === "must" ? "bad" : "warn")}">${c.ok ? "✓" : (c.level === "must" ? "✗" : "!")}</td><td>${esc(c.what)}</td><td>${esc(c.expected)}</td><td>${esc(c.got)}</td></tr>`).join("")}</table>`;
+}
+async function plan() {
+  const b = body(); if (!b.source) return alert("Pick a source clip first");
+  $("#right").innerHTML = `<div class="panel dim">Planning…</div>`;
+  const r = await (await fetch("/api/plan", { method: "POST", body: JSON.stringify(b) })).json();
+  if (!r.ok) { $("#right").innerHTML = `<div class="panel bad">${esc(r.error)}</div>`; return; }
+  const s = r.sources[0];
+  let h = `<div class="panel"><h2>Plan</h2><div>${esc(s.summary)}</div><ul>${s.warnings.map(w => `<li class="warn">${esc(w)}</li>`).join("")}</ul>`;
+  if (r.ignored_words.length) h += `<div class="dim">Words not used: ${esc(r.ignored_words.join(", "))}</div>`;
+  h += `</div>`;
+  s.planned.forEach(p => {
+    h += `<div class="card"><b>${esc(p.label)}</b><span class="pill PLANNED">PLANNED</span><div class="dim">${esc(p.file)}</div>
+      ${(p.notes || []).map(n => `<div class="warn">${esc(n)}</div>`).join("")}${p.error ? `<div class="bad">${esc(p.error)}</div>` : ""}
+      <details><summary class="dim">ffmpeg command</summary><pre>${esc(p.command)}</pre></details></div>`;
+  });
+  $("#right").innerHTML = h;
+}
+async function deliver() {
+  const b = body(); if (!b.source) return alert("Pick a source clip first");
+  $("#goBtn").disabled = $("#planBtn").disabled = true;
+  $("#right").innerHTML = `<div class="panel"><h2>Delivering</h2><div id="stage" class="dim">Starting…</div><div class="bar"><i id="bar"></i></div></div>`;
+  const { job, error } = await (await fetch("/api/deliver", { method: "POST", body: JSON.stringify(b) })).json();
+  if (error) { $("#right").innerHTML = `<div class="panel bad">${esc(error)}</div>`; $("#goBtn").disabled = $("#planBtn").disabled = false; return; }
+  for (;;) {
+    await new Promise(r => setTimeout(r, 700));
+    const j = await (await fetch("/api/job/" + job)).json();
+    if (j.status === "running") {
+      const p = j.progress;
+      if (p) { $("#stage").textContent = `${p.stage} · ${p.deliverable || p.source} · ${j.elapsed}s`; $("#bar").style.width = (100 * p.done / p.total).toFixed(1) + "%"; }
+      continue;
+    }
+    $("#goBtn").disabled = $("#planBtn").disabled = false;
+    if (j.status !== "done" || !j.result.ok) { $("#right").innerHTML = `<div class="panel bad">${esc(j.error || j.result.error)}</div>`; return; }
+    show(j.result); return;
+  }
+}
+function show(r) {
+  const o = r.outputs, full = r.full;
+  let h = `<div class="verdict ${r.all_pass ? "pass" : "fail"}">${esc(r.verdict)}</div>
+    <div class="panel links"><a href="${fileUrl(o.report_html)}" target="_blank">Open delivery report</a><a href="${fileUrl(o.checksums_md5)}" target="_blank">checksums.md5</a><a href="${fileUrl(o.checks_csv)}" target="_blank">checks CSV</a>
+    <div class="dim" style="margin-top:6px">${esc(o.folder)} · ${r.seconds}s · ${esc(r.network)}</div></div>`;
+  full.sources.forEach(s => s.deliverables.forEach(d => {
+    const img = d.thumb ? `<img src="${fileUrl(o.folder + "/" + d.thumb)}">` : "";
+    h += `<div class="card"><div class="top">${img}<div><b>${esc(d.label)}</b><span class="pill ${d.result}">${d.result}</span>
+      <div class="dim">${d.file ? `<a href="${fileUrl(d.file)}" target="_blank">${esc(d.file.split("/").pop())}</a>` : "not written"} ${d.size_mb ? "· " + d.size_mb + " MB" : ""} ${d.speed ? "· " + d.speed + "x realtime" : ""}</div>
+      ${d.md5 ? `<div class="dim">MD5 ${esc(d.md5)}</div>` : ""}
+      ${(d.notes || []).map(n => `<div class="warn">${esc(n)}</div>`).join("")}${d.error ? `<pre>${esc(d.error)}</pre>` : ""}</div></div>
+      ${checksTable(d.checks)}</div>`;
+  }));
+  $("#right").innerHTML = h;
+}
+$("#planBtn").onclick = plan; $("#goBtn").onclick = deliver;
+$("#source").addEventListener("change", e => pick(e.target.value));
+document.querySelectorAll(".ex a").forEach(a => a.onclick = () => { $("#ask").value = a.dataset.x; });
+const q = new URLSearchParams(location.search);
+presets();
+if (q.get("source")) { pick(q.get("source")); ls(q.get("source").replace(/\/[^/]*$/, "")); } else ls("");
+</script>
+</body>
+</html>
